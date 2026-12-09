@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QBrain Database</title>
+  <link rel="stylesheet" href="styles/neon.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="app-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="url(#logoGrad)" stroke-width="2" fill="rgba(0,229,255,0.12)"/>
+            <path d="M8.5 12L11 14.5L16 9.5" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="4" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00e5ff"/>
+                <stop offset="1" stop-color="#c77dff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="app-title">QBrain Database</span>
+      </div>
+
+      <div class="titlebar-right">
+        <span class="status-pill pill-emerald" id="dbStatusPill">SQLITE READY</span>
+        <button class="status-pill pill-cyan" id="ivaLiveTopBtn" style="cursor:pointer;" title="Open IVA World Live Test Feed (Login Once)">WORLD FEED: OFF</button>
+        <span class="status-pill pill-cyan" id="panelsOnlinePill">PANELS: 0 ONLINE</span>
+        <button class="status-pill pill-live active" id="pollerToggleBtn" title="Click to Pause/Resume Live Sync">
+          <span class="dot"></span>
+          <span id="pollerToggleText">LIVE SYNC ACTIVE</span>
+        </button>
+
+        <div class="win-controls">
+          <button class="win-btn" id="minBtn" title="Minimize">─</button>
+          <button class="win-btn" id="maxBtn" title="Maximize">□</button>
+          <button class="win-btn win-close" id="closeBtn" title="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 Glowing Progress Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab tab-cyan active" data-tab="dashboard">
+        <div class="tab-bar"><div class="tab-fill"></div></div>
+        <span class="tab-label">DASHBOARD</span>
+      </button>
+      <button class="nav-tab tab-purple" data-tab="panels">
+        <div class="tab-bar"><div class="tab-fill"></div></div>
+        <span class="tab-label">SMS PANELS</span>
+      </button>
+      <button class="nav-tab tab-amber" data-tab="matrix">
+        <div class="tab-bar"><div class="tab-fill"></div></div>
+        <span class="tab-label">TOP 10 &amp; MATRIX</span>
+      </button>
+      <button class="nav-tab tab-emerald" data-tab="stream">
+        <div class="tab-bar"><div class="tab-fill"></div></div>
+        <span class="tab-label">OTP DATABASE</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-pane active" id="tab-dashboard">
+        <div class="hero-grid">
+          <!-- Left Card: Instant Multi-Filter -->
+          <div class="neon-card card-left">
+            <div class="card-header-row">
+              <span class="card-badge badge-cyan" id="activeFilterBadge">ALL FILTERS</span>
+              <div class="header-actions">
+                <button class="icon-btn btn-green" id="refreshDashBtn" title="Refresh Now">↻</button>
+                <button class="icon-btn btn-red" id="resetFiltersBtn" title="Reset All Filters">✕</button>
+              </div>
+            </div>
+            <div class="neon-divider"></div>
+
+            <div class="filter-group">
+              <label class="filter-label">Search Number / OTP</label>
+              <div class="search-row">
+                <input type="text" id="searchInput" class="neon-input" placeholder="Search number, OTP, or text..." />
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">SMS Panel</label>
+              <select id="filterPanel" class="neon-select">
+                <option value="ALL">All Panels</option>
+              </select>
+            </div>
+
+            <div class="filter-two-col">
+              <div class="filter-group">
+                <label class="filter-label">Service</label>
+                <select id="filterService" class="neon-select">
+                  <option value="ALL">All Services</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Telegram">Telegram</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Platform</label>
+                <select id="filterPlatform" class="neon-select">
+                  <option value="ALL">All Platforms</option>
+                  <option value="Facebook Lite">Facebook Lite</option>
+                  <option value="Facebook Official">Facebook Official</option>
+                  <option value="Browser">Browser (@m.facebook.com)</option>
+                  <option value="Messenger">Messenger</option>
+                  <option value="Instagram Lite">Instagram Lite</option>
+                  <option value="Instagram Official">Instagram Official</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-two-col">
+              <div class="filter-group">
+                <label class="filter-label">Country</label>
+                <select id="filterCountry" class="neon-select">
+                  <option value="ALL">All Countries</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Language</label>
+                <select id="filterLanguage" class="neon-select">
+                  <option value="ALL">All Languages</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Account Type (OTP Digits)</label>
+              <div class="pill-row" id="accountTypePills">
+                <button class="mini-pill active" data-acct="ALL">ALL</button>
+                <button class="mini-pill pill-cyan-outline" data-acct="New Account">NEW (5 DIGIT)</button>
+                <button class="mini-pill pill-purple-outline" data-acct="Forget Account">FORGET (6+ DIGIT)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: 3D Live World + Circular Neon Radar -->
+          <div class="gauge-wrap">
+            <div class="gauge-ring">
+              <canvas id="worldGlobeCanvas" class="world-globe-canvas"></canvas>
+              <svg class="gauge-svg" viewBox="0 0 260 260">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4fd1c5" />
+                    <stop offset="50%" stop-color="#008080" />
+                    <stop offset="100%" stop-color="#20b2aa" />
+                  </linearGradient>
+                </defs>
+                <circle cx="130" cy="130" r="112" class="gauge-bg-track" />
+                <circle cx="130" cy="130" r="98" class="gauge-ticks" stroke-dasharray="3 9" />
+                <circle cx="130" cy="130" r="112" class="gauge-arc" id="gaugeArc" stroke="url(#gaugeGrad)" stroke-dasharray="703" stroke-dashoffset="160" />
+              </svg>
+              <div class="gauge-inner">
+                <div class="gauge-sub">REAL-TIME OTP RADAR</div>
+                <div class="gauge-main" id="gaugeTotalHits">0</div>
+                <div class="gauge-status" id="gaugeStatusLabel">LIVE SYNC</div>
+                <div class="gauge-rate">
+                  <span id="gaugeRateVal">0.0</span>
+                  <small>OTP / min</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Time Window & #1 Top Country Spotlight -->
+          <div class="neon-card card-right">
+            <div class="card-header-row">
+              <span class="spotlight-title">Live Time Window &amp; #1 Country</span>
+              <span class="alltime-tag">ALL TIME: <strong id="allTimeTotal">0</strong></span>
+            </div>
+            <div class="neon-divider divider-warm"></div>
+
+            <div class="time-presets" id="timePresets">
+              <button class="time-btn" data-sec="10">10s</button>
+              <button class="time-btn" data-sec="30">30s</button>
+              <button class="time-btn active" data-sec="60">1m</button>
+              <button class="time-btn" data-sec="300">5m</button>
+              <button class="time-btn" data-sec="900">15m</button>
+              <button class="time-btn" data-sec="3600">1h</button>
+              <button class="time-btn" data-sec="86400">24h</button>
+              <button class="time-btn" data-sec="0">ALL</button>
+            </div>
+
+            <div class="custom-time-row">
+              <input type="number" id="customTimeVal" class="neon-input input-sm" min="1" placeholder="Custom" />
+              <select id="customTimeUnit" class="neon-select select-sm">
+                <option value="1">Seconds</option>
+                <option value="60" selected>Minutes</option>
+                <option value="3600">Hours</option>
+              </select>
+              <button class="action-btn btn-cyan-glow" id="applyCustomTimeBtn">APPLY</button>
+            </div>
+
+            <div class="spotlight-box" id="topCountrySpotlight">
+              <div class="spotlight-label">TOP COUNTRY IN WINDOW</div>
+              <div class="spotlight-country" id="spotlightCountry">
+                <span class="flag-slot">🌐</span>
+                <span>Waiting for live OTPs...</span>
+              </div>
+              <div class="spotlight-big" id="spotlightHits">0 HITS</div>
+              <div class="spotlight-meta" id="spotlightMeta">Add &amp; enable your SMS panels in the SMS PANELS tab</div>
+
+              <div class="top-range-3d" id="topRangeSpotlight">
+                <div class="top-range-sweep"></div>
+                <div class="top-range-label">🔥 TOP HIT RANGE</div>
+                <div class="top-range-value" id="topRangeName">Waiting for range data...</div>
+                <div class="top-range-sub" id="topRangeMeta">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Neon Visualizer: Top 10 Countries Equalizer -->
+        <div class="neon-card visualizer-card">
+          <div class="vis-header">
+            <span>TOP 10 COUNTRIES (REAL HITS IN SELECTED WINDOW)</span>
+            <span class="vis-window-label" id="visWindowLabel">WINDOW: LAST 1 MINUTE</span>
+          </div>
+          <div class="top10-bars" id="top10Bars">
+            <div class="empty-hint">No OTPs received in this time window yet.</div>
+          </div>
+        </div>
+
+        <!-- Top 10 Live OTP Stream Table -->
+        <div class="neon-card table-card">
+          <div class="table-header">
+            <span>LIVE OTP STREAM (TOP 10 LATEST)</span>
+            <span class="table-sub">Click OTP or Number to Copy</span>
+          </div>
+          <div class="table-scroll">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>TIME</th>
+                  <th>PANEL</th>
+                  <th>COUNTRY</th>
+                  <th>RANGE</th>
+                  <th>NUMBER</th>
+                  <th>SERVICE &amp; PLATFORM</th>
+                  <th>LANGUAGE</th>
+                  <th>OTP</th>
+                </tr>
+              </thead>
+              <tbody id="dashOtpTbody">
+                <tr><td colspan="8" class="empty-cell">Waiting for live OTPs from enabled panels...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SMS PANELS -->
+      <section class="tab-pane" id="tab-panels">
+        <div class="panels-layout">
+          <div class="neon-card">
+            <div class="card-header-row">
+              <span class="card-badge badge-purple" id="panelFormTitle">ADD NEW SMS PANEL</span>
+            </div>
+            <div class="neon-divider"></div>
+
+            <form id="panelForm" class="panel-form">
+              <input type="hidden" id="editPanelId" value="" />
+              <div class="filter-two-col">
+                <div class="filter-group">
+                  <label class="filter-label">Panel Display Name</label>
+                  <input type="text" id="panelName" class="neon-input" placeholder="e.g. BarqSMS" required />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Provider Type</label>
+                  <select id="panelProvider" class="neon-select">
+                    <option value="ivasms">IVA SMS (ivasms.com)</option>
+                    <option value="mbcs">MBCS (mbcs-ms.com)</option>
+                    <option value="barqsms">BARQ SMS (api.barqsms.org)</option>
+                    <option value="fluxsms">FLUX SMS (fluxsms.org)</option>
+                    <option value="tempnumbers">TempNumbers (tempnumbers.net)</option>
+                    <option value="custom">Custom / Other Panel</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-two-col">
+                <div class="filter-group">
+                  <label class="filter-label">Base URL</label>
+                  <input type="text" id="panelBaseUrl" class="neon-input" placeholder="https://..." required />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Poll Interval (ms)</label>
+                  <input type="number" id="panelInterval" class="neon-input" value="3000" min="1500" />
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">API Key / Token</label>
+                <input type="text" id="panelApiKey" class="neon-input" placeholder="Paste API key or token..." />
+              </div>
+
+              <div class="filter-two-col">
+                <div class="filter-group">
+                  <label class="filter-label">Session Cookie (Optional, e.g. Nexor)</label>
+                  <input type="text" id="panelSession" class="neon-input" placeholder="nexoriprn-session=..." />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Custom Endpoint Override (Optional)</label>
+                  <input type="text" id="panelCustomEp" class="neon-input" placeholder="/api/v1/messages?limit=50" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="action-btn btn-cyan-glow" id="savePanelBtn">SAVE PANEL</button>
+                <button type="button" class="action-btn btn-muted" id="cancelEditPanelBtn" style="display:none;">CANCEL</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="neon-card">
+            <div class="card-header-row">
+              <span class="card-badge badge-cyan">WORLD LIVE TRAFFIC FEEDS (ALL 5 PANELS)</span>
+              <span class="table-sub">Login once per panel, then hide window to stream</span>
+            </div>
+            <div class="neon-divider divider-warm"></div>
+            <div id="liveFeedsGrid" class="panels-list" style="margin-bottom:14px;"></div>
+
+            <div class="card-header-row">
+              <span class="card-badge badge-cyan">CONFIGURED AGENT API PANELS</span>
+              <span class="table-sub">Toggle ON to poll your own numbers</span>
+            </div>
+            <div class="neon-divider"></div>
+            <div id="panelsList" class="panels-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TOP 10 & COMBINATION MATRIX -->
+      <section class="tab-pane" id="tab-matrix">
+        <div class="neon-card table-card">
+          <div class="table-header">
+            <span>COUNTRY + LANGUAGE + PLATFORM + PANEL MATRIX</span>
+            <span class="table-sub">Sorted by highest real OTP hits in selected window</span>
+          </div>
+          <div class="table-scroll">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>COUNTRY</th>
+                  <th>RANGE</th>
+                  <th>LANGUAGE</th>
+                  <th>SERVICE</th>
+                  <th>PLATFORM</th>
+                  <th>ACCOUNT TYPE</th>
+                  <th>SMS PANEL</th>
+                  <th>REAL HITS</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTbody">
+                <tr><td colspan="8" class="empty-cell">No data in selected window.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FULL OTP DATABASE -->
+      <section class="tab-pane" id="tab-stream">
+        <div class="neon-card table-card">
+          <div class="table-header">
+            <span>FULL OTP DATABASE (LATEST 200 MATCHING FILTERS)</span>
+            <button class="action-btn btn-red-glow" id="clearDbBtn">CLEAR DATABASE</button>
+          </div>
+          <div class="table-scroll">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>TIME</th>
+                  <th>PANEL</th>
+                  <th>COUNTRY</th>
+                  <th>RANGE</th>
+                  <th>NUMBER</th>
+                  <th>SERVICE &amp; PLATFORM</th>
+                  <th>LANGUAGE</th>
+                  <th>OTP</th>
+                  <th>RAW SMS</th>
+                </tr>
+              </thead>
+              <tbody id="fullOtpTbody">
+                <tr><td colspan="9" class="empty-cell">No records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Copied!</div>
+  <script src="js/world-globe.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

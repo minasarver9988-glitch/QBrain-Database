@@ -1,0 +1,8 @@
+node_modules/
+data/
+dist/
+release/
+*.sqlite
+*.sqlite.tmp
+.env
+*.log
